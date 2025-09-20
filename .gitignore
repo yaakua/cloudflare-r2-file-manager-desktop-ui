@@ -28,3 +28,13 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Electron build output
+dist-electron
+
+# Config files with sensitive data
+*.env
+*.env.local
+*.env.production
+r2-configs.json
+r2-last-connection.json

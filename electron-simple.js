@@ -682,23 +682,79 @@ ipcMain.handle('delete-folder', async (event, bucketName, prefix) => {
       return { success: true, deletedCount: 0 };
     }
     
-    // Delete all objects in the folder
+    // Send initial progress
+    event.sender.send('delete-progress', {
+      total: objects.length,
+      completed: 0,
+      currentItem: `发现 ${objects.length} 个文件`,
+      status: 'deleting'
+    });
+    
+    // Delete all objects with concurrent processing
     let deletedCount = 0;
     const errors = [];
+    const concurrencyLimit = 10; // Process up to 10 files simultaneously
     
-    for (const object of objects) {
-      try {
-        const deleteCommand = new DeleteObjectCommand({
-          Bucket: bucketName,
-          Key: object.Key,
-        });
+    // Process files in batches for better performance and progress tracking
+    for (let i = 0; i < objects.length; i += concurrencyLimit) {
+      const batch = objects.slice(i, i + concurrencyLimit);
+      
+      // Process batch concurrently
+      const batchPromises = batch.map(async (object) => {
+        const fileName = object.Key.split('/').pop() || object.Key;
         
-        await s3Client.send(deleteCommand);
-        deletedCount++;
-        console.log('[IPC] delete-folder: deleted', object.Key);
-      } catch (deleteError) {
-        console.error('[IPC] delete-folder: failed to delete', object.Key, deleteError.message);
-        errors.push(`Failed to delete ${object.Key}: ${deleteError.message}`);
+        try {
+          // Send progress update for current file
+          event.sender.send('delete-progress', {
+            total: objects.length,
+            completed: deletedCount,
+            currentItem: fileName,
+            status: 'deleting'
+          });
+          
+          const deleteCommand = new DeleteObjectCommand({
+            Bucket: bucketName,
+            Key: object.Key,
+          });
+          
+          await s3Client.send(deleteCommand);
+          console.log('[IPC] delete-folder: deleted', object.Key);
+          
+          return { success: true, fileName, key: object.Key };
+        } catch (deleteError) {
+          console.error('[IPC] delete-folder: failed to delete', object.Key, deleteError.message);
+          return { 
+            success: false, 
+            fileName, 
+            key: object.Key, 
+            error: deleteError.message 
+          };
+        }
+      });
+      
+      // Wait for batch completion and update progress
+      const batchResults = await Promise.all(batchPromises);
+      
+      for (const result of batchResults) {
+        if (result.success) {
+          deletedCount++;
+          event.sender.send('delete-progress', {
+            total: objects.length,
+            completed: deletedCount,
+            currentItem: result.fileName,
+            status: 'deleting',
+            log: `✅ ${result.fileName} 删除成功`
+          });
+        } else {
+          errors.push(`Failed to delete ${result.key}: ${result.error}`);
+          event.sender.send('delete-progress', {
+            total: objects.length,
+            completed: deletedCount,
+            currentItem: result.fileName,
+            status: 'deleting',
+            log: `❌ ${result.fileName} 删除失败: ${result.error}`
+          });
+        }
       }
     }
     

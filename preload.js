@@ -53,5 +53,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   removeUploadProgressListener: (callback) => {
     ipcRenderer.removeListener('upload-progress', callback);
+  },
+  onDeleteProgress: (callback) => {
+    ipcRenderer.on('delete-progress', callback);
+  },
+  removeDeleteProgressListener: (callback) => {
+    ipcRenderer.removeListener('delete-progress', callback);
   }
 });

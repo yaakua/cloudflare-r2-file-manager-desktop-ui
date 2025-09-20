@@ -1,6 +1,8 @@
 {
   "name": "r2-manager",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Cloudflare R2 file manager with modern interface",
+  "author": "R2 Manager Team",
   "private": true,
   "main": "electron-simple.js",
   "engines": {
@@ -15,14 +17,18 @@
     "electron": "electron .",
     "electron-dev": "electron . --dev",
     "electron-standalone": "electron electron-standalone.js --dev",
-    "electron-build": "bun run build && electron-builder",
+    "electron-build": "npm run build && electron-builder",
+    "dist": "npm run build && electron-builder --publish=never",
+    "dist:mac": "npm run build && electron-builder --mac --publish=never",
+    "dist:win": "npm run build && electron-builder --win --publish=never",
+    "dist:linux": "npm run build && electron-builder --linux --publish=never",
+    "dist:all": "npm run build && electron-builder --mac --win --linux --publish=never",
     "start": "node start.js",
     "app": "run-p dev \"electron-dev -- --wait-for-dev\""
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.893.0",
     "@tailwindcss/postcss": "^4.1.13",
-    "electron": "^31.0.0",
     "pinia": "^3.0.3",
     "tailwindcss": "^3.4.17",
     "vue": "^3.5.18",
@@ -34,6 +40,7 @@
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/tsconfig": "^0.7.0",
     "autoprefixer": "^10.4.21",
+    "electron": "^31.0.0",
     "electron-builder": "^25.0.0",
     "npm-run-all2": "^8.0.4",
     "postcss": "^8.5.6",

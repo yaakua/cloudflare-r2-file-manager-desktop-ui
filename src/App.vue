@@ -42,6 +42,9 @@ function goToConfig() {
         </nav>
         <div v-if="r2Store.isConnected" class="text-sm text-slate-200">
           已连接: {{ r2Store.currentConfig?.name }}
+          <span v-if="r2Store.currentBucket" class="ml-2">
+            | 存储桶: {{ r2Store.currentBucket }}
+          </span>
         </div>
       </div>
     </header>

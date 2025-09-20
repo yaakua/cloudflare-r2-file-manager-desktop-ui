@@ -486,7 +486,7 @@ export const useR2Store = defineStore('r2', () => {
       
       const folderName = prefix.split('/').filter(p => p).pop() || prefix
       
-      // Show folder deletion progress
+      // Initialize delete progress
       deleteProgress.value = {
         total: 0,
         completed: 0,
@@ -495,18 +495,41 @@ export const useR2Store = defineStore('r2', () => {
         logs: [`开始删除文件夹: ${folderName}`]
       }
       
+      // Set up progress listener
+      const progressHandler = (event: any, progress: any) => {
+        if (deleteProgress.value) {
+          deleteProgress.value.total = progress.total
+          deleteProgress.value.completed = progress.completed
+          deleteProgress.value.currentItem = progress.currentItem
+          deleteProgress.value.status = progress.status
+          
+          if (progress.log) {
+            deleteProgress.value.logs.push(progress.log)
+          }
+        }
+      }
+      
+      // Add event listener
+      ;(window as any).electronAPI.onDeleteProgress(progressHandler)
+      
       const result = await (window as any).electronAPI.deleteFolder(currentBucket.value, prefix)
       
+      // Remove event listener
+      ;(window as any).electronAPI.removeDeleteProgressListener(progressHandler)
+      
+      if (deleteProgress.value) {
+        if (result.success) {
+          deleteProgress.value.status = 'completed'
+          deleteProgress.value.logs.push(`✅ 文件夹删除完成! 共删除 ${result.deletedCount || 0} 个文件`)
+        } else {
+          deleteProgress.value.status = 'error'
+          deleteProgress.value.logs.push(`❌ 文件夹删除失败: ${result.error}`)
+        }
+      }
+      
       if (result.success) {
-        deleteProgress.value.total = result.totalCount || 1
-        deleteProgress.value.completed = result.deletedCount || 1
-        deleteProgress.value.status = 'completed'
-        deleteProgress.value.logs.push(`✅ 文件夹删除成功! 共删除 ${result.deletedCount || 0} 个文件`)
-        
         await loadObjects(currentBucket.value, currentPrefix.value)
       } else {
-        deleteProgress.value.status = 'error'
-        deleteProgress.value.logs.push(`❌ 文件夹删除失败: ${result.error}`)
         error.value = result.error
       }
       

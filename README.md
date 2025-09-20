@@ -130,15 +130,15 @@ bun run electron-build
 
 ## 🔑 配置示例
 
-项目已预设了一套配置信息（基于用户提供的密钥）：
+请使用您自己的 Cloudflare R2 配置信息：
 
 ```
-R2_ACCESS_KEY="41964aabcfb509fba2cbb1edd68ed6e1"
-R2_SECRET_KEY="ca123884798b18b59e45d3178ba4e2cd74ace4594d052bf575b2cb8f85990412"
+R2_ACCESS_KEY="your-access-key-here"
+R2_SECRET_KEY="your-secret-key-here"
 R2_REGION="auto"
-R2_PUBLIC_DOMAIN="https://game.qizhilu.org"
-R2_ENDPOINT="https://b4acc3c751850614457210e3edce245a.r2.cloudflarestorage.com"
-R2_BUCKET="game"
+R2_PUBLIC_DOMAIN="https://your-domain.com"
+R2_ENDPOINT="https://your-account-id.r2.cloudflarestorage.com"
+R2_BUCKET="your-bucket-name"
 ```
 
 ## 📁 项目结构

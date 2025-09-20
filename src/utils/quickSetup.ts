@@ -3,12 +3,12 @@ import { useR2Store, type R2Config } from '../stores/r2'
 export function createQuickConfig(): R2Config {
   return {
     name: '默认R2配置',
-    access_key: '41964aabcfb509fba2cbb1edd68ed6e1',
-    secret_key: 'ca123884798b18b59e45d3178ba4e2cd74ace4594d052bf575b2cb8f85990412',
+    access_key: '',
+    secret_key: '',
     region: 'auto',
-    endpoint: 'https://b4acc3c751850614457210e3edce245a.r2.cloudflarestorage.com',
-    public_domain: 'https://game.qizhilu.org',
-    bucket: 'game'
+    endpoint: '',
+    public_domain: '',
+    bucket: ''
   }
 }
 
